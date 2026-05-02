@@ -19,6 +19,7 @@ Notes:
 
 import os
 import time
+import threading
 from pathlib import Path
 from collections import deque
 import torch
@@ -27,6 +28,7 @@ from flask_socketio import SocketIO, emit
 from flask_cors import CORS
 from dotenv import load_dotenv
 import logging
+from tapo_service import tapo_service
 
 ###############################################################################
 # Configuration and Constants
@@ -275,6 +277,13 @@ def handle_add_frame(data):
                 logger.info(f"Prediction passed threshold: {result['gesture']} ({result['confidence']:.2f})")
                 emit('prediction', result)
                 last_prediction_time[session_id] = current_time
+                # Control Tapo bulb in background (non-blocking)
+                if result['gesture'] in ('encender', 'apagar'):
+                    threading.Thread(
+                        target=_control_tapo,
+                        args=(result['gesture'],),
+                        daemon=True
+                    ).start()
                 for _ in range(20):
                     if len(frame_buffers[session_id]) > 0:
                         frame_buffers[session_id].popleft()
@@ -285,18 +294,61 @@ def handle_add_frame(data):
         logger.error(f"Error in handle_add_frame: {e}", exc_info=True)
         emit('error', {'message': str(e)})
 
+def _control_tapo(gesture_name: str):
+    """
+    Execute a Tapo bulb command and broadcast the new state to all clients.
+
+    Runs in a daemon thread so it never blocks the WebSocket event loop.
+
+    Args:
+        gesture_name: 'encender' turns the bulb on, 'apagar' turns it off.
+    """
+    if gesture_name == 'encender':
+        success = tapo_service.turn_on()
+    elif gesture_name == 'apagar':
+        success = tapo_service.turn_off()
+    else:
+        return
+
+    state = tapo_service.current_state
+    logger.info(f"Tapo command '{gesture_name}' → state={state} success={success}")
+
+    # Broadcast to all connected clients
+    socketio.emit('tapo_state', {
+        'state': state,
+        'gesture': gesture_name,
+        'success': success
+    })
+
+
 @app.route('/health', methods=['GET'])
 def health_check():
     """
     Health check endpoint for monitoring server status.
-    
-    Returns a JSON object with server health and model status.
+
+    Returns a JSON object with server health, model status, and Tapo status.
     """
     return {
         'status': 'healthy',
         'model_loaded': model is not None,
         'device': str(DEVICE),
-        'frames_required': FRAMES_REQUIRED
+        'frames_required': FRAMES_REQUIRED,
+        'tapo_enabled': tapo_service.is_enabled,
+        'tapo_state': tapo_service.current_state
+    }
+
+
+@app.route('/tapo/state', methods=['GET'])
+def tapo_state_endpoint():
+    """
+    Query the current Tapo bulb state (live network call).
+
+    Returns:
+        JSON with 'state' ('on'|'off'|'unknown') and 'enabled' (bool).
+    """
+    return {
+        'state': tapo_service.get_state(),
+        'enabled': tapo_service.is_enabled
     }
 
 if __name__ == '__main__':

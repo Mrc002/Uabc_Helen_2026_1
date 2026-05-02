@@ -78,6 +78,12 @@ class WebSocketService {
         this.emit('prediction', data);
     });
 
+    this.socket.on('tapo_state', (data) => {
+        // Log bulb state change triggered by gesture
+        console.log(`Foco RGB → ${data.state} (gesto: ${data.gesture})`);
+        this.emit('tapo_state', data);
+    });
+
     this.socket.on('error', (error) => {
         // Log WebSocket error
         console.error('WebSocket error:', error);

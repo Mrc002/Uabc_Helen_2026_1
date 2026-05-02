@@ -64,6 +64,99 @@
     margin: 0;
 }
 
+/* ── Bulb Indicator ─────────────────────────────────────────────────────── */
+.bulb-indicator-wrapper {
+    padding: 0 40px 16px 40px;
+}
+
+.bulb-indicator-card {
+    padding: 18px 24px;
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.bulb-indicator-card .glass-card__content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.bulb-indicator-card--on {
+    background: rgba(255, 210, 60, 0.15);
+    box-shadow: 0 0 24px rgba(255, 210, 60, 0.2);
+}
+
+.bulb-indicator-card--off {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.bulb-indicator-card--unknown {
+    background: rgba(255, 255, 255, 0.04);
+    opacity: 0.6;
+}
+
+.bulb-indicator__icon .material-icons-outlined {
+    font-size: 36px;
+    transition: color 0.4s ease;
+}
+
+.bulb-indicator-card--on .bulb-indicator__icon .material-icons-outlined {
+    color: #ffd23c;
+    filter: drop-shadow(0 0 8px rgba(255, 210, 60, 0.7));
+}
+
+.bulb-indicator-card--off .bulb-indicator__icon .material-icons-outlined,
+.bulb-indicator-card--unknown .bulb-indicator__icon .material-icons-outlined {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+.bulb-indicator__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.bulb-indicator__name {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary, #fff);
+}
+
+.bulb-indicator__location {
+    font-size: 14px;
+    color: var(--color-text-secondary, rgba(255,255,255,0.55));
+}
+
+.bulb-indicator__badge {
+    display: flex;
+    align-items: center;
+}
+
+.bulb-indicator__status {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.bulb-indicator__status--on {
+    background: rgba(255, 210, 60, 0.25);
+    color: #ffd23c;
+}
+
+.bulb-indicator__status--off {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.bulb-indicator__status--unknown {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.3);
+}
+
 /* Device List - Full Width */
 .devices-list {
     flex: 1;

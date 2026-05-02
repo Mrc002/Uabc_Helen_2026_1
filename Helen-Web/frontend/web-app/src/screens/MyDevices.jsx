@@ -7,9 +7,11 @@ import { DeviceItem } from '../components/devices/DeviceItem';
 import { DeviceModal } from '../components/devices/DeviceModal';
 import { ROUTES } from '../config/constants';
 import { deviceService } from '../services/deviceService';
+import { websocketService } from '../services/websocketService';
 import './MyDevices.css';
 
 const MAX_DEVICES = 10;
+const BULB_API_URL = (import.meta.env.VITE_WEBSOCKET_URL || 'http://localhost:5001') + '/tapo/state';
 
 /**
  * MyDevices Screen
@@ -32,7 +34,8 @@ const MyDevices = () => {
     const [editingDevice, setEditingDevice] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    
+    const [bulbState, setBulbState] = useState('unknown'); // 'on' | 'off' | 'unknown'
+
     // Keep a ref in sync to avoid array deps in callbacks
     const devicesRef = useRef(devices);
     useEffect(() => {
@@ -67,6 +70,20 @@ const MyDevices = () => {
         }
     }, [pendingModalGesture, handleAdd, handleEdit, clearPendingModal]);
     
+    // Suscribirse a cambios de estado del foco vía WebSocket
+    useEffect(() => {
+        fetch(BULB_API_URL)
+            .then(r => r.json())
+            .then(data => setBulbState(data.state ?? 'unknown'))
+            .catch(() => setBulbState('unknown'));
+
+        const unsubscribe = websocketService.on('tapo_state', (data) => {
+            setBulbState(data.state ?? 'unknown');
+        });
+
+        return () => { unsubscribe?.(); };
+    }, []);
+
     // Fetch devices on mount and subscribe to real-time updates
     useEffect(() => {
         setLoading(true);
@@ -197,6 +214,26 @@ const MyDevices = () => {
                     </GlassCard>
                 </div>
             )}
+
+            {/* Indicador del Foco RGB — siempre visible */}
+            <div className="bulb-indicator-wrapper">
+                <GlassCard className={`bulb-indicator-card bulb-indicator-card--${bulbState}`}>
+                    <div className="bulb-indicator__icon">
+                        <span className="material-icons-outlined">
+                            {bulbState === 'on' ? 'lightbulb' : 'lightbulb_outline'}
+                        </span>
+                    </div>
+                    <div className="bulb-indicator__info">
+                        <span className="bulb-indicator__name">Foco RGB</span>
+                        <span className="bulb-indicator__location">Sala</span>
+                    </div>
+                    <div className="bulb-indicator__badge">
+                        <span className={`bulb-indicator__status bulb-indicator__status--${bulbState}`}>
+                            {bulbState === 'on' ? 'Encendido' : bulbState === 'off' ? 'Apagado' : 'Sin conexión'}
+                        </span>
+                    </div>
+                </GlassCard>
+            </div>
 
             {!loading && !error && devices.length === 0 && (
                 <div className="devices-empty">
