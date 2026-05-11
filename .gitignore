@@ -1,0 +1,42 @@
+# Claude AI
+.claude/
+
+# IDEs
+.vscode/
+
+# Python virtual environments
+helen-ml-env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Node
+node_modules/
+
+# Build artifacts
+pi-dist.zip
+dist/
+build/
+
+# Sensitive config
+tinytuya.json
+tuya-raw.json
+devices.json
+snapshot.json
+Helen-Web/backend/websocket-server/tinytuya.json
+Helen-Web/backend/websocket-server/tuya-raw.json
+Helen-Web/backend/websocket-server/devices.json
+Helen-Web/backend/websocket-server/snapshot.json
+
+# Debug scripts
+diagnostico.py
+find_path.py
+fix_camera_header.py
+fix_cron.py
+fix_perms.py
+fix_pi_camera.py
+lee_log.py
+lee_php.py
+htaccess_fix.txt
+Helen-Web/Guia-Foco-RGB.docx

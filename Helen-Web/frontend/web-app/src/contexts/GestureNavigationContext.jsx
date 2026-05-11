@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { GESTURE_ACTIONS, HOME_ACTION_TYPES, ROUTES } from '../config/constants';
 import { GestureNavigationStateContext, GestureNavigationActionsContext } from './gestureNavigationContexts';
+import { predictionService } from '../services/predictionService';
 
 /**
  * GestureNavigationProvider
@@ -101,35 +102,35 @@ export const GestureNavigationProvider = ({ children }) => {
    */
   useEffect(() => {
     if (!window.electronBackend) {
-      // Warn if Electron backend is not available
-      console.warn('Electron backend not available - gesture navigation disabled');
-      return;
+      // Web mode: use WebSocket predictionService
+      console.log('Web mode - connecting gesture navigation via WebSocket');
+      predictionService.initialize();
+
+      const unsubscribe = predictionService.subscribe((prediction) => {
+        const { gesture, confidence } = prediction;
+        console.log(`Received prediction via WebSocket: ${gesture} (${confidence})`);
+        if (confidence >= 0.7) {
+          executeGestureAction(gesture, confidence);
+        }
+      });
+
+      return unsubscribe;
     }
 
+    // Electron IPC mode
     const handlePredictionResult = (event) => {
       const { gesture, confidence } = event;
-      // Log received prediction from Main Process
       console.log(`Received prediction from Main Process: ${gesture} (${confidence})`);
-      
-      // Only execute high-confidence predictions (>= 70%)
       if (confidence >= 0.7) {
         executeGestureAction(gesture, confidence);
-      } else {
-        // Log low confidence gesture ignored
-        console.log(`Low confidence (${confidence}), ignoring gesture`);
       }
     };
 
-    // Subscribe to prediction results
     window.electronBackend.on('prediction:result', handlePredictionResult);
-    // Log successful subscription to prediction events
     console.log('Subscribed to prediction:result events');
 
-    // Cleanup
     return () => {
-      // Log unsubscription from prediction events
       console.log('Unsubscribing from prediction:result events');
-      // Note: Electron's removeListener would go here if exposed in preload
     };
   }, [executeGestureAction]);
 

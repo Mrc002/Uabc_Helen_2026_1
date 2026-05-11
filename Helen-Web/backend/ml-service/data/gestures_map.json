@@ -8,5 +8,7 @@
   "dispositivos": 6,
   "editar": 7,
   "home": 8,
-  "wifi": 9
+  "wifi": 9,
+  "apagar": 10,
+  "encender": 11
 }

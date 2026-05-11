@@ -34,7 +34,7 @@ class WebSocketService {
         console.log(`Connecting to WebSocket: ${url}`);
         
         this.socket = io(url, {
-            transports: ['websocket', 'polling'],
+            transports: ['polling'],
             reconnection: true,
             reconnectionDelay: 1000,
             reconnectionDelayMax: 5000,
